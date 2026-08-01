@@ -21,7 +21,7 @@
   <a href="https://docs.aerotwin.ai">
     <img src="https://img.shields.io/badge/Docs-0F9D58?style=flat-square" alt="Documentation">
   </a>
-  <a href="https://github.com/siddhant19saraf-spec/AeroTwin-AI/blob/master/LICENSE">
+  <a href="https://github.com/siddhant19saraf-spec/AeroTwin-AI/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-34A853?style=flat-square" alt="License">
   </a>
   <a href="https://builders.google.com">

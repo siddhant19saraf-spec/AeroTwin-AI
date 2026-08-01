@@ -1,0 +1,51 @@
+.github/CODEOWNERS
+==================
+
+# Code owners for the AeroTwin AI repository
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings/about-code-owners
+
+# Overall maintainers
+* @siddhant19saraf-spec @AeroTwin-AI-maintainers
+
+# Backend
+backend/ @siddhant19saraf-spec @backend-team
+backend/app/agents/ @ai-team
+backend/app/vision/ @ai-team
+backend/app/twin/ @ai-team
+backend/app/predict/ @ml-team
+backend/app/security/ @security-team
+backend/scripts/ @devops-team
+
+# Frontend
+frontend/ @siddhant19saraf-spec @frontend-team
+frontend/src/app/(dashboard)/ @dashboard-team
+frontend/src/components/demo/ @ui-team
+
+# Infrastructure
+infrastructure/ @devops-team
+infrastructure/terraform/ @infra-team
+infrastructure/docker/ @devops-team
+infrastructure/k8s/ @platform-team
+infrastructure/helm/ @platform-team
+
+# Documentation
+docs/ @tech-writer @siddhant19saraf-spec
+README.md @tech-writer @siddhant19saraf-spec
+CHANGELOG.md @release-manager
+ROADMAP.md @product-manager
+SECURITY.md @security-team
+
+# CI/CD
+.github/ @devops-team
+.github/workflows/ci.yml @ci-team
+.github/workflows/deploy-production.yml @devops-team
+.github/workflows/deploy-staging.yml @devops-team
+
+# Tests
+backend/tests/ @qa-team @backend-team
+frontend/src/__tests__/ @qa-team @frontend-team
+
+# Configuration
+backend/.env.example @backend-team
+frontend/.env.example @frontend-team
+.gitignore @infra-team
