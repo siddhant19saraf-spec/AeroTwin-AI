@@ -1,0 +1,62 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 1s
+    send_batch_size: 1024
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+  attributes:
+    actions:
+      - key: deployment.environment
+        value: ${ENVIRONMENT}
+        action: upsert
+      - key: service.version
+        value: ${RELEASE_VERSION}
+        action: upsert
+  filter:
+    error_mode: ignore
+    traces:
+      span:
+        - 'attributes["http.method"] == "OPTIONS"'
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: aerotwin
+    resource_to_telemetry_conversion:
+      enabled: true
+  googlecloud:
+    project: ${GOOGLE_CLOUD_PROJECT}
+    log:
+      default_log_name: aerotwin-app
+    metric:
+      # Cloud Monitoring metrics
+      prefix: aerotwin
+  debug:
+    verbosity: detailed
+    sampling_initial: 5
+    sampling_thereafter: 100
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, attributes]
+      exporters: [googlecloud, debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus, googlecloud, debug]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch, attributes, filter]
+      exporters: [googlecloud, debug]

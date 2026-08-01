@@ -1,0 +1,26 @@
+# AeroTwin AI — Monitoring Stack Overlay (Docker Compose)
+# Adds the OpenTelemetry collector and extends Prometheus retention.
+# Must run alongside docker-compose.yml (prometheus/grafana/exporters
+# are defined in the base file):
+#   docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up
+
+services:
+  prometheus:
+    # Overrides only: keep the base definition, extend retention to 30d.
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=30d"
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+      - "--web.console.templates=/usr/share/prometheus/consoles"
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.105.0
+    container_name: aerotwin-otel
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+    volumes:
+      - ../infrastructure/otel/otel-collector.yml:/etc/otel/config.yml
+    command: ["--config=/etc/otel/config.yml"]
+    restart: unless-stopped

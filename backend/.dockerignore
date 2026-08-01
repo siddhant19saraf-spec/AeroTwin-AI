@@ -1,0 +1,17 @@
+.git
+.gitignore
+.pytest_cache
+.ruff_cache
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+*.md
+htmlcov
+.coverage
+tests/
+uploads/
+*.pt
+*.pth
+*.onnx

@@ -1,0 +1,45 @@
+# ─── AeroTwin AI — Worker Dockerfile ────────────────────────────────
+# Image for background task workers (Pub/Sub subscribers, Cloud Tasks)
+# Uses the same base as the API but runs worker entrypoint instead.
+
+FROM python:3.12-slim AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY requirements.txt .
+RUN pip wheel --no-cache-dir --no-deps --wheel-dir /wheels -r requirements.txt
+
+
+FROM python:3.12-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app
+
+WORKDIR /app
+
+RUN groupadd -g 10001 -r appuser && \
+    useradd -r -u 10001 -g appuser -d /app -s /sbin/nologin appuser && \
+    chown -R appuser:appuser /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /wheels /wheels
+RUN pip install --no-cache-dir /wheels/* && rm -rf /wheels
+
+COPY app/ app/
+
+USER appuser
+
+CMD ["python", "-m", "app.workers.image_processor"]

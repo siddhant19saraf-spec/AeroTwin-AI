@@ -1,0 +1,15 @@
+apiVersion: v2
+name: aerotwin
+description: AeroTwin AI — enterprise drone inspection platform (API, frontend, worker, ingress)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - aerotwin
+  - drone-inspection
+  - computer-vision
+  - predictive-maintenance
+home: https://aerotwin.ai
+maintainers:
+  - name: AeroTwin Platform Team
+    email: ops@aerotwin.ai

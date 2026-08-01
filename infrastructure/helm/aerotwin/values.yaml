@@ -1,0 +1,109 @@
+# ─── AeroTwin AI — Helm values ───────────────────────────────────────────────
+# Deployment environment override: helm upgrade --install aerotwin . \
+#   --namespace aerotwin -f values.production.yaml
+
+global:
+  environment: production
+  registry: us-central1-docker.pkg.dev/aerotwin-prod/aerotwin
+  imageTag: latest
+
+  secrets:
+    # Pre-created Kubernetes secrets (from Secret Manager via external-secrets
+    # or the setup script). Referenced by name only — never inline values.
+    apiSecrets: aerotwin-api-secrets
+    dbSecrets: aerotwin-db-secrets
+    redisSecrets: aerotwin-redis-secrets
+    configMap: aerotwin-api-config
+
+imagePullSecrets: []
+
+api:
+  enabled: true
+  component: api
+  replicas: 3
+  image:
+    repository: api
+    tag: latest
+    pullPolicy: Always
+  serviceAccount: aerotwin-api-sa
+  resources:
+    requests:
+      cpu: 500m
+      memory: 512Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 20
+    targetCPUUtilizationPercentage: 70
+    targetMemoryUtilizationPercentage: 80
+  probes:
+    livenessPath: /api/v1/health/live
+    readinessPath: /api/v1/health/ready
+  service:
+    port: 8000
+
+frontend:
+  enabled: true
+  component: frontend
+  replicas: 2
+  image:
+    repository: frontend
+    tag: latest
+    pullPolicy: Always
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 70
+  env:
+    NEXT_PUBLIC_API_URL: https://api.aerotwin.ai/api/v1
+  probes:
+    path: /health
+  service:
+    port: 3000
+
+worker:
+  enabled: true
+  component: worker
+  replicas: 2
+  image:
+    repository: worker
+    tag: latest
+    pullPolicy: Always
+  serviceAccount: aerotwin-worker-sa
+  resources:
+    requests:
+      cpu: "1"
+      memory: 1Gi
+    limits:
+      cpu: "4"
+      memory: 4Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 75
+
+ingress:
+  enabled: true
+  className: gce
+  staticIPName: aerotwin-ingress-ip
+  managedCertificates:
+    - aerotwin-cert
+  frontendConfig: aerotwin-frontend-config
+  hosts:
+    api: api.aerotwin.ai
+    app: app.aerotwin.ai
+
+networkPolicies:
+  enabled: true

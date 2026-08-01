@@ -1,0 +1,91 @@
+name: Deploy Staging
+on:
+  push:
+    branches: [main]
+
+env:
+  REGISTRY: us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/aerotwin
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: us-central1
+  ENVIRONMENT: staging
+
+jobs:
+  deploy:
+    name: Build & Deploy to Staging
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Google Auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker
+        run: gcloud auth configure-docker ${{ env.REGISTRY }} --quiet
+
+      - name: Build & push images
+        run: |
+          TAG=${{ github.sha }}
+          docker build -t ${{ env.REGISTRY }}/api:$TAG -f backend/Dockerfile backend/
+          docker build -t ${{ env.REGISTRY }}/worker:$TAG -f backend/Dockerfile.worker backend/
+          docker build -t ${{ env.REGISTRY }}/frontend:$TAG -f frontend/Dockerfile frontend/
+          docker push ${{ env.REGISTRY }}/api:$TAG
+          docker push ${{ env.REGISTRY }}/worker:$TAG
+          docker push ${{ env.REGISTRY }}/frontend:$TAG
+
+      - name: Run database migrations
+        run: |
+          gcloud builds submit --config cloudbuild.migrate.yaml \
+            --substitutions=_IMAGE=${{ env.REGISTRY }}/api:${{ github.sha }}
+
+      - name: Deploy API to Cloud Run
+        run: |
+          gcloud run deploy aerotwin-staging-api \
+            --image ${{ env.REGISTRY }}/api:${{ github.sha }} \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --no-traffic
+
+      - name: Deploy Worker to Cloud Run
+        run: |
+          gcloud run deploy aerotwin-staging-worker \
+            --image ${{ env.REGISTRY }}/worker:${{ github.sha }} \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --no-traffic
+
+      - name: Migrate traffic
+        run: |
+          gcloud run services update-traffic aerotwin-staging-api \
+            --region ${{ env.REGION }} --to-latest
+          gcloud run services update-traffic aerotwin-staging-worker \
+            --region ${{ env.REGION }} --to-latest
+
+      - name: Smoke test
+        run: |
+          URL=$(gcloud run services describe aerotwin-staging-api \
+            --region ${{ env.REGION }} --format='value(status.url)')
+          sleep 15
+          curl -f --retry 5 --retry-delay 10 "$URL/api/v1/health/live" || exit 1
+          echo "Health check passed"
+
+      - name: Notify
+        if: always()
+        uses: slackapi/slack-github-action@v1.26.0
+        with:
+          payload: |
+            {
+              "channel": "#deployments",
+              "text": "Staging deploy ${{ job.status }}: ${{ github.sha }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}

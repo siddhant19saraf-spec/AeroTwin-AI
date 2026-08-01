@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: monitoring
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+      scrape_timeout: 10s
+    rule_files:
+      - /etc/prometheus/alerts.yml
+    scrape_configs:
+      - job_name: aerotwin-api
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [aerotwin]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - action: labelmap
+            regex: __meta_kubernetes_pod_label_(.+)
+      - job_name: postgres
+        static_configs:
+          - targets: [postgres-exporter:9187]
+      - job_name: redis
+        static_configs:
+          - targets: [redis-exporter:9121]
+      - job_name: node
+        static_configs:
+          - targets: [node-exporter:9100]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: aerotwin-api-monitor
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: aerotwin-api
+  namespaceSelector:
+    matchNames:
+      - aerotwin
+  endpoints:
+    - port: http
+      path: /api/v1/metrics
+      interval: 15s

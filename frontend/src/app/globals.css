@@ -1,0 +1,420 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+
+    /* ── Background ────────────────────────────────────────────── */
+    --background: 220 14% 98%;             /* #F8FAFD */
+    --foreground: 220 13% 13%;             /* #202124 */
+
+    /* ── Surface / Card ────────────────────────────────────────── */
+    --card: 0 0% 100%;                     /* #FFFFFF */
+    --card-foreground: 220 13% 13%;        /* #202124 */
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 13% 13%;
+
+    /* ── Google Blue (Primary) ─────────────────────────────────── */
+    --primary: 218 92% 55%;               /* #4285F4 */
+    --primary-foreground: 0 0% 100%;       /* white */
+
+    /* ── Secondary ─────────────────────────────────────────────── */
+    --secondary: 210 12% 96%;             /* #F1F3F4 */
+    --secondary-foreground: 215 10% 25%;
+
+    /* ── Muted ─────────────────────────────────────────────────── */
+    --muted: 210 12% 96%;
+    --muted-foreground: 215 10% 40%;       /* #5F6368 */
+
+    /* ── Accent ────────────────────────────────────────────────── */
+    --accent: 210 12% 96%;
+    --accent-foreground: 215 10% 25%;
+
+    /* ── Semantic ──────────────────────────────────────────────── */
+    --destructive: 4 75% 54%;              /* Google Red #EA4335 */
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 40% 46%;               /* Google Green #34A853 */
+    --success-foreground: 0 0% 100%;
+    --warning: 46 98% 51%;                /* Google Yellow #FBBC05 */
+    --warning-foreground: 220 13% 13%;
+    --info: 180 72% 39%;                  /* AI Cyan #00ACC1 */
+
+    /* ── Gemini Purple ─────────────────────────────────────────── */
+    --gemini: 293 56% 40%;                /* #8E24AA */
+
+    /* ── Borders & Input ───────────────────────────────────────── */
+    --border: 220 13% 91%;                /* #E5E7EB */
+    --input: 220 13% 91%;
+    --ring: 218 92% 55%;                  /* primary */
+
+    /* ── Radius (Material Design 3) ────────────────────────────── */
+    --radius: 0.75rem;                     /* 12px base */
+    --radius-xl: 1.5rem;                   /* 24px cards */
+
+    /* ── Layout ────────────────────────────────────────────────── */
+    --sidebar-width: 260px;
+    --header-height: 64px;
+
+    /* ── Charts (Google Colors) ────────────────────────────────── */
+    --chart-1: 218 92% 55%;               /* Blue */
+    --chart-2: 142 40% 46%;               /* Green */
+    --chart-3: 46 98% 51%;                /* Yellow */
+    --chart-4: 4 75% 54%;                 /* Red */
+    --chart-5: 293 56% 40%;               /* Gemini Purple */
+
+    /* ── Shadows (Material Design 3) ───────────────────────────── */
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+    --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.06), 0 4px 8px -2px rgb(0 0 0 / 0.04);
+    --shadow-lg: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 10px 20px -3px rgb(0 0 0 / 0.06);
+    --shadow-xl: 0 8px 12px -2px rgb(0 0 0 / 0.06), 0 16px 32px -4px rgb(0 0 0 / 0.08);
+  }
+
+  .dark {
+    /* ── Dark variant — Google Dark (AI Studio / Cloud Console) ─── */
+    color-scheme: dark;
+
+    --background: 220 8% 9%;               /* #131315 */
+    --foreground: 220 12% 92%;             /* #EAEBEE */
+
+    --card: 220 8% 12%;                    /* #1B1C1F */
+    --card-foreground: 220 12% 92%;
+    --popover: 220 8% 12%;
+    --popover-foreground: 220 12% 92%;
+
+    --primary: 218 92% 62%;                /* #669DF6 — Google Blue (lightened) */
+    --primary-foreground: 220 8% 9%;
+
+    --secondary: 220 8% 17%;               /* #232529 */
+    --secondary-foreground: 220 12% 92%;
+
+    --muted: 220 8% 17%;
+    --muted-foreground: 220 8% 62%;        /* #9AA0A6 */
+
+    --accent: 220 8% 20%;
+    --accent-foreground: 220 12% 92%;
+
+    --destructive: 4 75% 58%;              /* slightly lighter red for dark */
+    --destructive-foreground: 0 0% 100%;
+    --success: 142 45% 52%;
+    --success-foreground: 220 8% 9%;
+    --warning: 46 98% 56%;
+    --warning-foreground: 220 8% 9%;
+    --info: 180 72% 48%;
+
+    --gemini: 293 60% 62%;
+
+    --border: 220 8% 22%;                  /* #303134 */
+    --input: 220 8% 22%;
+    --ring: 218 92% 62%;
+
+    /* ── Charts (lightened for dark surfaces) ───────────────────── */
+    --chart-1: 218 92% 62%;
+    --chart-2: 142 45% 52%;
+    --chart-3: 46 98% 56%;
+    --chart-4: 4 75% 58%;
+    --chart-5: 293 60% 62%;
+
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 2px 4px -1px rgb(0 0 0 / 0.4), 0 4px 8px -2px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 10px 20px -3px rgb(0 0 0 / 0.4);
+    --shadow-xl: 0 8px 12px -2px rgb(0 0 0 / 0.45), 0 16px 32px -4px rgb(0 0 0 / 0.45);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: hsl(218 92% 55% / 0.2);
+    color: hsl(var(--foreground));
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.2);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.35);
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* ── Material Card ──────────────────────────────────────────── */
+  .md-card {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .md-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .md-card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Glass-card alias (Material Design 3) */
+  .glass-card {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .glass-card:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .glass {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Typography ─────────────────────────────────────────────── */
+  .metric-value {
+    @apply text-4xl font-bold tracking-tight;
+    font-variant-numeric: tabular-nums;
+    color: hsl(var(--foreground));
+    line-height: 1.1;
+  }
+
+  .metric-label {
+    @apply text-sm font-medium;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .metric-subtitle {
+    @apply text-xs font-medium;
+    color: hsl(var(--success));
+  }
+
+  /* ── Status Dots ────────────────────────────────────────────── */
+  .status-dot {
+    @apply inline-block h-2 w-2 rounded-full;
+  }
+
+  .status-dot-success { @apply status-dot bg-success; }
+  .status-dot-warning { @apply status-dot bg-warning; }
+  .status-dot-danger  { @apply status-dot bg-destructive; }
+  .status-dot-info    { @apply status-dot bg-primary; }
+  .status-dot-muted   { @apply status-dot bg-muted-foreground/40; }
+
+  /* ── Section Layout ─────────────────────────────────────────── */
+  .page-container {
+    @apply space-y-8 p-8 md:p-12 lg:p-16;
+  }
+
+  .page-title {
+    @apply text-3xl font-bold tracking-tight;
+    color: hsl(var(--foreground));
+  }
+
+  .page-subtitle {
+    @apply text-sm font-medium;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .page-header {
+    @apply flex flex-col gap-1 mb-8;
+  }
+
+  .section-title {
+    @apply text-lg font-semibold tracking-tight;
+  }
+
+  .section-header {
+    @apply flex items-center justify-between mb-6;
+  }
+
+  .grid-kpi {
+    @apply grid gap-5;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .grid-dashboard {
+    @apply grid gap-5;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+
+  /* ── KPI Card (Material) ────────────────────────────────────── */
+  .kpi-card {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-sm);
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* ── Status Badge (Material) ────────────────────────────────── */
+  .status-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  /* ── Material Ripple ────────────────────────────────────────── */
+  .ripple {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ripple::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, hsl(var(--primary) / 0.12) 10%, transparent 10%);
+    transform: scale(10);
+    opacity: 0;
+    transition: transform 0.5s, opacity 0.3s;
+  }
+
+  .ripple:active::after {
+    transform: scale(0);
+    opacity: 1;
+    transition: 0s;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--muted-foreground) / 0.2) transparent;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ── Material Design 3 Keyframes ────────────────────────────────── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pulseSoft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+.animate-slide-up { animation: slideUp 0.3s ease-out forwards; }
+.animate-scale-in { animation: scaleIn 0.2s ease-out forwards; }
+
+.animate-border-glow {
+  animation: borderGlow 2.5s ease-in-out infinite;
+}
+
+@keyframes borderGlow {
+  0%, 100% { border-color: hsl(var(--border)); }
+  50% { border-color: hsl(var(--primary) / 0.4); }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--muted-foreground) / 0.08) 50%, hsl(var(--muted)) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+/* ── Staggered children ─────────────────────────────────────────── */
+.stagger-children > * {
+  opacity: 0;
+  animation: fadeIn 0.3s ease-out forwards;
+}
+
+.stagger-children > *:nth-child(1) { animation-delay: 0.04s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.16s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.20s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.24s; }
+.stagger-children > *:nth-child(7) { animation-delay: 0.28s; }
+.stagger-children > *:nth-child(8) { animation-delay: 0.32s; }
+
+/* ── Accessibility ──────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

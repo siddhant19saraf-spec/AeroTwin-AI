@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Maintenance Report{% endblock %}
+{% block heading %}Maintenance Report{% endblock %}
+{% block content %}
+  <div class="kpi-grid">
+    <div class="kpi"><div class="value">{{ data.prediction_count or 0 }}</div><div class="label">Predictions</div></div>
+    <div class="kpi"><div class="value">{{ data.critical_count or 0 }}</div><div class="label">Critical</div></div>
+    <div class="kpi"><div class="value">{{ data.high_count or 0 }}</div><div class="label">High Priority</div></div>
+    <div class="kpi"><div class="value">{{ data.avg_risk or '—' }}</div><div class="label">Avg Risk Score</div></div>
+  </div>
+
+  <h2>Maintenance Summary</h2>
+  <p>{{ data.summary or 'No maintenance summary provided.' }}</p>
+
+  {% if data.predictions %}
+  <h2>Predicted Maintenance Needs</h2>
+  <table>
+    <thead>
+      <tr><th>Component</th><th>RUL (days)</th><th>Risk</th><th>Confidence</th><th>Recommended By</th></tr>
+    </thead>
+    <tbody>
+      {% for p in data.predictions %}
+      <tr>
+        <td>{{ p.component or '—' }}</td>
+        <td>{{ p.rul_days if p.rul_days is not none else '—' }}</td>
+        <td>{{ p.risk_score if p.risk_score is not none else '—' }}</td>
+        <td>{{ p.confidence if p.confidence is not none else '—' }}</td>
+        <td>{{ p.next_recommended_date or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p><em>No maintenance predictions recorded.</em></p>
+  {% endif %}
+
+  {% if data.component_breakdown %}
+  <h2>Component Breakdown</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Count</th></tr></thead>
+    <tbody>
+      {% for key, value in data.component_breakdown.items() %}
+      <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+{% endblock %}

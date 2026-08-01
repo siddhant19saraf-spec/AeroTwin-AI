@@ -1,0 +1,31 @@
+# ─── AeroTwin AI — Docker Compose (Production Override) ───────────
+# Production-specific overrides for self-hosted deployment.
+# For GCP Cloud Run, use Terraform provisioning instead.
+
+version: "3.9"
+
+services:
+  api:
+    environment:
+      APP_ENV: production
+      DEBUG: "false"
+      LOG_LEVEL: WARNING
+    restart: always
+    deploy:
+      replicas: 3
+      resources:
+        limits:
+          cpus: "2"
+          memory: "4G"
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 4"
+
+  frontend:
+    restart: always
+    deploy:
+      replicas: 2
+      resources:
+        limits:
+          cpus: "1"
+          memory: "2G"
+    command: npm run start

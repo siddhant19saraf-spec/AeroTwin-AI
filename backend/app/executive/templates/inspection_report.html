@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Inspection Report{% endblock %}
+{% block heading %}Inspection Report{% endblock %}
+{% block content %}
+  {% if data.tower %}
+  <div class="kpi-grid">
+    <div class="kpi"><div class="value">{{ data.tower.name }}</div><div class="label">Asset</div></div>
+    <div class="kpi"><div class="value">{{ data.tower.region or '—' }}</div><div class="label">Region</div></div>
+    <div class="kpi"><div class="value">{{ data.defect_count or 0 }}</div><div class="label">Total Defects</div></div>
+    <div class="kpi"><div class="value">{{ data.severity or 'n/a' }}</div><div class="label">Overall Severity</div></div>
+    <div class="kpi"><div class="value">{{ data.images_analyzed or 0 }}</div><div class="label">Images Analyzed</div></div>
+  </div>
+  {% endif %}
+
+  <h2>Inspection Summary</h2>
+  <p>{{ data.summary or 'No inspection summary provided.' }}</p>
+
+  {% if data.defects %}
+  <h2>Defect Findings</h2>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Component</th><th>Defect Type</th><th>Severity</th><th>Confidence</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for d in data.defects %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ d.component or '—' }}</td>
+        <td>{{ d.defect_type or '—' }}</td>
+        <td><span class="badge {{ d.severity or 'medium' }}">{{ d.severity or '—' }}</span></td>
+        <td>{{ d.confidence_score or '—' }}</td>
+        <td>{{ d.status or 'open' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p><em>No defects recorded for this inspection.</em></p>
+  {% endif %}
+
+  {% if data.severity_breakdown %}
+  <h2>Severity Breakdown</h2>
+  <table>
+    <thead><tr><th>Severity</th><th>Count</th></tr></thead>
+    <tbody>
+      {% for key, value in data.severity_breakdown.items() %}
+      <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+{% endblock %}

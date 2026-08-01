@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: aerotwin
+  labels:
+    name: aerotwin
+    environment: production
+    app.kubernetes.io/part-of: aerotwin
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: aerotwin-quota
+  namespace: aerotwin
+spec:
+  hard:
+    requests.cpu: "32"
+    requests.memory: "64Gi"
+    limits.cpu: "64"
+    limits.memory: "128Gi"
+    persistentvolumeclaims: "10"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: aerotwin-limits
+  namespace: aerotwin
+spec:
+  limits:
+    - default:
+        cpu: "1"
+        memory: "1Gi"
+      defaultRequest:
+        cpu: "250m"
+        memory: "256Mi"
+      type: Container

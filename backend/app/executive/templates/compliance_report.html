@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Compliance Report{% endblock %}
+{% block heading %}Compliance Report{% endblock %}
+{% block content %}
+  <div class="kpi-grid">
+    <div class="kpi"><div class="value">{{ data.compliance_status or '—' }}</div><div class="label">Status</div></div>
+    <div class="kpi"><div class="value">{{ data.overall_risk_level or '—' }}</div><div class="label">Risk Level</div></div>
+    <div class="kpi"><div class="value">{{ data.violation_count or 0 }}</div><div class="label">Violations</div></div>
+    <div class="kpi"><div class="value">{{ data.approval_count or 0 }}</div><div class="label">Approvals Required</div></div>
+  </div>
+
+  <h2>Compliance Summary</h2>
+  <p>{{ data.summary or 'No compliance summary provided.' }}</p>
+
+  {% if data.violations %}
+  <h2>Violations</h2>
+  <ul>
+    {% for violation in data.violations %}
+    <li>{{ violation }}</li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p><em>No compliance violations recorded.</em></p>
+  {% endif %}
+
+  {% if data.safety_alerts %}
+  <h2>Safety Alerts</h2>
+  <ul>
+    {% for alert in data.safety_alerts %}
+    <li>{{ alert }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if data.required_approvals %}
+  <h2>Required Approvals</h2>
+  <ul>
+    {% for approval in data.required_approvals %}
+    <li>{{ approval }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if data.rules %}
+  <h2>Compliance Rules</h2>
+  <table>
+    <thead><tr><th>Rule</th><th>Requirement</th></tr></thead>
+    <tbody>
+      {% for rule in data.rules %}
+      <tr><td>{{ rule.name or '—' }}</td><td>{{ rule.requirement or '—' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+{% endblock %}

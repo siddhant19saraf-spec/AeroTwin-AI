@@ -1,0 +1,41 @@
+# Production dependencies
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+sqlalchemy[asyncio]>=2.0.30
+asyncpg>=0.29.0
+alembic>=1.13.0
+pydantic>=2.9.0
+pydantic-settings>=2.5.0
+pydantic-extra-types>=2.9.0
+python-dotenv>=1.0.0
+python-jose[cryptography]>=3.3.0
+passlib[bcrypt,argon2]>=1.7.4
+pyotp>=2.9.0
+httpx>=0.27.0
+structlog>=24.4.0
+google-cloud-storage>=2.18.0
+google-cloud-pubsub>=2.23.0
+google-genai>=1.0.0
+google-adk>=0.5.0
+firebase-admin>=6.6.0
+geoalchemy2>=0.15.0
+jinja2>=3.1.4
+weasyprint>=62.0
+openpyxl>=3.1.0
+celery>=5.4.0
+redis>=5.0.0
+sentry-sdk>=2.16.0
+tenacity>=9.0.0
+python-multipart>=0.0.12
+cryptography>=41.0.0
+psutil>=5.9.0
+prometheus_client>=0.20.0
+# Vision / ML stack (cv2 is provided by opencv-python-headless for slim images)
+numpy>=1.26.0
+opencv-python-headless>=4.9.0
+pillow>=10.0.0
+ultralytics>=8.2.0
+torch>=2.2.0
+# Drone / notification integrations (lazily imported at runtime)
+mavsdk>=3.1.0
+aiosmtplib>=3.0.0

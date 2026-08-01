@@ -1,0 +1,66 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: aerotwin-ingress
+  namespace: aerotwin
+  annotations:
+    kubernetes.io/ingress.class: "gce"
+    kubernetes.io/ingress.global-static-ip-name: aerotwin-ingress-ip
+    networking.gke.io/managed-certificates: aerotwin-cert
+    networking.gke.io/v1beta1.FrontendConfig: aerotwin-frontend-config
+    ingress.gcp.kubernetes.io/pre-shared-cert: aerotwin-cert
+spec:
+  defaultBackend:
+    service:
+      name: aerotwin-frontend
+      port:
+        name: http
+  rules:
+    - host: api.aerotwin.ai
+      http:
+        paths:
+          - path: /api/v1/*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: aerotwin-api
+                port:
+                  name: http
+          - path: /ws/*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: aerotwin-api
+                port:
+                  name: http
+    - host: app.aerotwin.ai
+      http:
+        paths:
+          - path: /*
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: aerotwin-frontend
+                port:
+                  name: http
+---
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: aerotwin-frontend-config
+  namespace: aerotwin
+spec:
+  redirectToHttps:
+    enabled: true
+    responseCodeName: MOVED_PERMANENTLY_DEFAULT
+---
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: aerotwin-cert
+  namespace: aerotwin
+spec:
+  domains:
+    - api.aerotwin.ai
+    - app.aerotwin.ai
+    - aerotwin.ai

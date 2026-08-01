@@ -1,0 +1,194 @@
+# ─── AeroTwin AI — Docker Compose (Local Development) ─────────────
+# Spins up all required services for local development.
+
+x-shared: &shared-env
+  APP_ENV: development
+  DEBUG: "true"
+  SECRET_KEY: local-dev-key
+  JWT_SECRET_KEY: local-jwt-key
+  LOG_LEVEL: DEBUG
+  CORS_ORIGINS: http://localhost:3000
+  MAX_UPLOAD_SIZE_MB: "100"
+  ALLOWED_IMAGE_TYPES: image/jpeg,image/png,image/tiff
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: aerotwin-db
+    environment:
+      POSTGRES_USER: aerotwin
+      POSTGRES_PASSWORD: aerotwin
+      POSTGRES_DB: aerotwin
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aerotwin -d aerotwin"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: aerotwin-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: aerotwin-api
+    environment:
+      <<: *shared-env
+      DATABASE_URL: postgresql+asyncpg://aerotwin:aerotwin@postgres:5432/aerotwin
+      DATABASE_SYNC_URL: postgresql://aerotwin:aerotwin@postgres:5432/aerotwin
+      REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../backend/app:/app/app
+    command: >
+      sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: aerotwin-worker
+    environment:
+      <<: *shared-env
+      DATABASE_URL: postgresql+asyncpg://aerotwin:aerotwin@postgres:5432/aerotwin
+      DATABASE_SYNC_URL: postgresql://aerotwin:aerotwin@postgres:5432/aerotwin
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../backend/app:/app/app
+    command: celery -A app.workers.celery_app worker --loglevel=INFO --concurrency=2
+    restart: unless-stopped
+
+  beat:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: aerotwin-beat
+    environment:
+      <<: *shared-env
+      DATABASE_URL: postgresql+asyncpg://aerotwin:aerotwin@postgres:5432/aerotwin
+      DATABASE_SYNC_URL: postgresql://aerotwin:aerotwin@postgres:5432/aerotwin
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../backend/app:/app/app
+    command: celery -A app.workers.scheduler beat --loglevel=INFO
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+      target: dev
+    container_name: aerotwin-frontend
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ../frontend/src:/app/src
+      - ../frontend/public:/app/public
+    command: npm run dev
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    container_name: aerotwin-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ../infrastructure/prometheus:/etc/prometheus
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/usr/share/prometheus/console_libraries"
+      - "--web.console.templates=/usr/share/prometheus/consoles"
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.0.0
+    container_name: aerotwin-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: aerotwin
+      GF_INSTALL_PLUGINS: grafana-piechart-panel
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.15.0
+    container_name: aerotwin-pg-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://aerotwin:aerotwin@postgres:5432/aerotwin?sslmode=disable"
+    ports:
+      - "9187:9187"
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.60.0
+    container_name: aerotwin-redis-exporter
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    ports:
+      - "9121:9121"
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.7.0
+    container_name: aerotwin-node-exporter
+    ports:
+      - "9100:9100"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local

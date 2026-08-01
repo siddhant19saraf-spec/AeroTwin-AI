@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aerotwin-worker
+  namespace: aerotwin
+  labels:
+    app: aerotwin-worker
+    app.kubernetes.io/name: aerotwin-worker
+    app.kubernetes.io/part-of: aerotwin
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: aerotwin-worker
+  template:
+    metadata:
+      labels:
+        app: aerotwin-worker
+    spec:
+      serviceAccountName: aerotwin-worker-sa
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: worker
+          image: us-central1-docker.pkg.dev/aerotwin-prod/aerotwin/worker:latest
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: aerotwin-worker-config
+            - secretRef:
+                name: aerotwin-api-secrets
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: aerotwin-db-secrets
+                  key: database_url
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: aerotwin-redis-secrets
+                  key: redis_url
+          resources:
+            requests:
+              cpu: "1"
+              memory: "1Gi"
+            limits:
+              cpu: "4"
+              memory: "4Gi"
+          livenessProbe:
+            exec:
+              command: ["celery", "-A", "app.workers", "status"]
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: aerotwin-worker-hpa
+  namespace: aerotwin
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: aerotwin-worker
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 75
+    - type: External
+      external:
+        metric:
+          name: redis_queue_depth
+        target:
+          type: AverageValue
+          averageValue: "50"
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 120
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 60
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 120

@@ -1,0 +1,14 @@
+node_modules
+.next
+dist
+build
+coverage
+*.py
+*.tf
+*.yml
+Dockerfile
+.gitignore
+.editorconfig
+pnpm-lock.yaml
+package-lock.json
+yarn.lock

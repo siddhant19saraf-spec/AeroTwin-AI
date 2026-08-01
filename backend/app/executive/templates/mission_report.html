@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Mission Report{% endblock %}
+{% block heading %}Mission Report{% endblock %}
+{% block content %}
+  <div class="kpi-grid">
+    <div class="kpi"><div class="value">{{ data.mission_name or '—' }}</div><div class="label">Mission</div></div>
+    <div class="kpi"><div class="value">{{ data.status or '—' }}</div><div class="label">Status</div></div>
+    <div class="kpi"><div class="value">{{ data.drone_type or '—' }}</div><div class="label">Drone</div></div>
+    <div class="kpi"><div class="value">{{ data.waypoint_count or 0 }}</div><div class="label">Waypoints</div></div>
+    <div class="kpi"><div class="value">{{ data.duration_min or '—' }}</div><div class="label">Duration (min)</div></div>
+  </div>
+
+  <h2>Mission Summary</h2>
+  <p>{{ data.summary or 'No mission summary provided.' }}</p>
+
+  {% if data.waypoints %}
+  <h2>Flight Plan</h2>
+  <table>
+    <thead><tr><th>#</th><th>Latitude</th><th>Longitude</th><th>Altitude (m)</th></tr></thead>
+    <tbody>
+      {% for w in data.waypoints %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ w.latitude or '—' }}</td>
+        <td>{{ w.longitude or '—' }}</td>
+        <td>{{ w.altitude_m or w.altitude or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if data.risk_factors %}
+  <h2>Risk Factors</h2>
+  <ul>
+    {% for factor in data.risk_factors %}
+    <li>{{ factor }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if data.weather %}
+  <h2>Weather Conditions</h2>
+  <table>
+    <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+    <tbody>
+      <tr><td>Wind Speed</td><td>{{ data.weather.wind_speed_kmh or '—' }} km/h</td></tr>
+      <tr><td>Visibility</td><td>{{ data.weather.visibility_km or '—' }} km</td></tr>
+      <tr><td>Precipitation</td><td>{{ data.weather.precipitation_pct or '—' }}%</td></tr>
+      <tr><td>Flight Safe</td><td>{{ 'Yes' if data.weather.is_safe_for_flight else 'No' }}</td></tr>
+    </tbody>
+  </table>
+  {% endif %}
+{% endblock %}

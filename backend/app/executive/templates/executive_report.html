@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Executive Report{% endblock %}
+{% block heading %}Executive Report{% endblock %}
+{% block content %}
+  {% if data.kpis %}
+  <div class="kpi-grid">
+    {% for kpi in data.kpis %}
+    <div class="kpi">
+      <div class="value">{{ kpi.display }}</div>
+      <div class="label">{{ kpi.label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>Executive Summary</h2>
+  <p>{{ data.summary or 'No executive summary provided.' }}</p>
+
+  {% if data.key_findings %}
+  <h2>Key Findings</h2>
+  <ul>
+    {% for finding in data.key_findings %}
+    <li>{{ finding }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if data.business_risks %}
+  <h2>Business Risks</h2>
+  <ul>
+    {% for risk in data.business_risks %}
+    <li>{{ risk }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if data.maintenance_priorities %}
+  <h2>Maintenance Priorities</h2>
+  <ol>
+    {% for item in data.maintenance_priorities %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+
+  {% if data.recommended_actions %}
+  <h2>Recommended Actions</h2>
+  <table>
+    <thead><tr><th>#</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for action in data.recommended_actions %}
+      <tr><td>{{ loop.index }}</td><td>{{ action }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  {% if data.fleet %}
+  <h2>Fleet Overview</h2>
+  <table>
+    <thead><tr><th>Metric</th><th>Value</th></tr></thead>
+    <tbody>
+      {% for key, value in data.fleet.items() %}
+      <tr><td>{{ key.replace('_', ' ').title() }}</td><td>{{ value }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+{% endblock %}

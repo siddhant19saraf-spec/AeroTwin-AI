@@ -1,0 +1,26 @@
+AeroTwin AI {{ .Chart.AppVersion }} deployed.
+
+Components:
+{{- if .Values.api.enabled }}
+  - API:       {{ .Values.global.registry }}/api:{{ .Values.global.imageTag }} ({{ .Values.api.replicas }} replicas)
+{{- end }}
+{{- if .Values.frontend.enabled }}
+  - Frontend:  {{ .Values.global.registry }}/frontend:{{ .Values.global.imageTag }} ({{ .Values.frontend.replicas }} replicas)
+{{- end }}
+{{- if .Values.worker.enabled }}
+  - Worker:    {{ .Values.global.registry }}/worker:{{ .Values.global.imageTag }} ({{ .Values.worker.replicas }} replicas)
+{{- end }}
+
+Quick checks:
+  kubectl -n {{ .Release.Namespace }} get pods
+  kubectl -n {{ .Release.Namespace }} rollout status deployment/aerotwin-api
+
+{{- if .Values.ingress.enabled }}
+Ingress:
+  https://{{ .Values.ingress.hosts.api }}/api/v1/health/live
+  https://{{ .Values.ingress.hosts.app }}
+{{- end }}
+
+Note: secrets are referenced by name ({{ .Values.global.secrets.apiSecrets }},
+{{ .Values.global.secrets.dbSecrets }}, {{ .Values.global.secrets.redisSecrets }})
+and must exist in the namespace before rollout.

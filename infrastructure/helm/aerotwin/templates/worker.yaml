@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aerotwin-worker
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "aerotwin.labels" . | nindent 4 }}
+    app: aerotwin-worker
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: aerotwin-worker
+  template:
+    metadata:
+      labels:
+        app: aerotwin-worker
+    spec:
+      serviceAccountName: {{ .Values.worker.serviceAccount }}
+      terminationGracePeriodSeconds: 120
+      containers:
+        - name: worker
+          image: "{{ .Values.global.registry }}/worker:{{ .Values.global.imageTag }}"
+          imagePullPolicy: {{ .Values.worker.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Values.global.secrets.configMap }}
+            - secretRef:
+                name: {{ .Values.global.secrets.apiSecrets }}
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.secrets.dbSecrets }}
+                  key: database_url
+            - name: REDIS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.global.secrets.redisSecrets }}
+                  key: redis_url
+          resources:
+            requests:
+              cpu: {{ .Values.worker.resources.requests.cpu }}
+              memory: {{ .Values.worker.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.worker.resources.limits.cpu }}
+              memory: {{ .Values.worker.resources.limits.memory }}
+          livenessProbe:
+            exec:
+              command: ["celery", "-A", "app.workers", "status"]
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10

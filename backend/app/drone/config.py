@@ -1,0 +1,35 @@
+from pydantic import BaseModel, Field
+
+
+class DroneSettings(BaseModel):
+    mavsdk_system_address: str = Field(default="udp://:14540", description="MAVSDK connection string")
+    sitl_enabled: bool = Field(default=True, description="Use SITL simulation when no real drone")
+    sitl_connection_string: str = Field(default="udp://:14540", description="SITL MAVLink connection")
+    heartbeat_timeout_seconds: int = Field(default=10, ge=1, le=60)
+    telemetry_update_hz: int = Field(default=10, ge=1, le=60)
+    max_waypoints: int = Field(default=100, ge=1, le=500)
+    default_altitude_m: float = Field(default=50.0, ge=1.0, le=500.0)
+    default_speed_m_s: float = Field(default=5.0, ge=0.5, le=30.0)
+    geofence_radius_m: float = Field(default=500.0, ge=50.0, le=10000.0)
+    max_distance_m: float = Field(default=1000.0, ge=100.0, le=50000.0)
+    max_altitude_m: float = Field(default=120.0, ge=10.0, le=500.0)
+    rtl_altitude_m: float = Field(default=30.0, ge=10.0, le=200.0)
+    low_battery_threshold: float = Field(default=20.0, ge=5.0, le=50.0)
+    critical_battery_threshold: float = Field(default=10.0, ge=1.0, le=30.0)
+    camera_trigger_distance_m: float = Field(default=5.0, ge=0.5, le=50.0)
+    image_format: str = Field(default="jpg")
+    max_file_size_mb: int = Field(default=50, ge=1, le=200)
+    auto_reconnect_attempts: int = Field(default=5, ge=0, le=100, description="Max auto-reconnect retries (0=disable)")
+    auto_reconnect_delay: float = Field(default=2.0, ge=0.5, le=60.0, description="Initial reconnect delay (exponential backoff)")
+    connection_timeout: float = Field(default=30.0, ge=5.0, le=120.0, description="Connection attempt timeout")
+    telemetry_persistence_enabled: bool = Field(default=True, description="Persist telemetry to database")
+    telemetry_persistence_every_n: int = Field(default=10, ge=1, le=100, description="Persist every Nth telemetry packet")
+    max_telemetry_batch_size: int = Field(default=100, ge=10, le=1000, description="Max telemetry records per batch insert")
+    telemetry_retention_hours: int = Field(default=168, ge=1, le=8760, description="Telemetry retention period (168h = 7 days)")
+    connection_history_retention_days: int = Field(default=90, ge=1, le=365, description="Connection history retention")
+    latency_check_interval: int = Field(default=5, ge=1, le=60, description="Latency check interval in seconds")
+    max_packet_loss_percent: float = Field(default=20.0, ge=1.0, le=100.0, description="Max acceptable packet loss before warning")
+    discovery_timeout: float = Field(default=3.0, ge=0.5, le=30.0, description="UDP discovery timeout per port")
+
+
+drone_settings = DroneSettings()

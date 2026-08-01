@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Executive Summary{% endblock %}
+{% block heading %}Executive Summary{% endblock %}
+{% block content %}
+  {% if summary_data.kpis %}
+  <div class="kpi-grid">
+    {% for kpi in summary_data.kpis %}
+    <div class="kpi">
+      <div class="value">{{ kpi.display }}</div>
+      <div class="label">{{ kpi.label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <h2>Period Overview</h2>
+  <p>{{ summary_data.summary or 'No summary provided for this period.' }}</p>
+
+  {% if summary_data.key_findings %}
+  <h2>Key Findings</h2>
+  <ul>
+    {% for finding in summary_data.key_findings %}
+    <li>{{ finding }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if summary_data.business_risks %}
+  <h2>Business Risks</h2>
+  <ul>
+    {% for risk in summary_data.business_risks %}
+    <li>{{ risk }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if summary_data.maintenance_priorities %}
+  <h2>Maintenance Priorities</h2>
+  <ol>
+    {% for item in summary_data.maintenance_priorities %}
+    <li>{{ item }}</li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+
+  {% if summary_data.recommended_actions %}
+  <h2>Recommended Actions</h2>
+  <ul>
+    {% for action in summary_data.recommended_actions %}
+    <li>{{ action }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if summary_data.analytics %}
+  <h2>Period Analytics</h2>
+  {% for dim, report in summary_data.analytics.items() %}
+  <div class="section">
+    <h3>{{ dim | title }}</h3>
+    <table>
+      <thead><tr><th>Bucket</th><th>Count</th></tr></thead>
+      <tbody>
+        {% for point in report.series %}
+        <tr><td>{{ point.label }}</td><td>{{ point.value }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+  {% endif %}
+{% endblock %}

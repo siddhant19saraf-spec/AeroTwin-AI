@@ -1,0 +1,160 @@
+name: Deploy Production
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Docker image tag to deploy (commit sha)"
+        required: true
+        type: string
+      canary_percent:
+        description: "Canary traffic percentage"
+        required: false
+        default: "10"
+        type: string
+
+env:
+  REGISTRY: us-central1-docker.pkg.dev/${{ secrets.GCP_PROJECT_ID }}/aerotwin
+  PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+  REGION: us-central1
+  ENVIRONMENT: production
+
+jobs:
+  gate:
+    name: Approval Gate
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: echo "Approved by ${{ github.actor }}"
+
+  deploy-canary:
+    name: Canary Deploy (10%)
+    needs: gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Google Auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy canary revision (no traffic)
+        run: |
+          gcloud run deploy aerotwin-api \
+            --image ${{ env.REGISTRY }}/api:${{ inputs.tag }} \
+            --region ${{ env.REGION }} \
+            --platform managed \
+            --no-traffic \
+            --tag canary
+
+      - name: Send canary traffic
+        run: |
+          gcloud run services update-traffic aerotwin-api \
+            --region ${{ env.REGION }} \
+            --to-tags=canary=${{ inputs.canary_percent }}
+
+      - name: Canary verification (5 min)
+        run: |
+          echo "Monitoring canary for 5 minutes..."
+          sleep 300
+          # Check error rate on canary revision
+          REV=$(gcloud run revisions list --service aerotwin-api \
+            --region ${{ env.REGION }} \
+            --filter="metadata.annotations.'run.googleapis.com/tag'=canary" \
+            --format="value(metadata.name)")
+          gcloud logging read "resource.type=cloud_run_revision AND resource.labels.revision_name=$REV AND severity>=ERROR" \
+            --limit 10 --project ${{ env.PROJECT_ID }}
+
+  promote:
+    name: Promote to 100%
+    needs: deploy-canary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Google Auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - name: Migrate all traffic
+        run: |
+          gcloud run services update-traffic aerotwin-api \
+            --region ${{ env.REGION }} --to-latest
+
+      - name: Deploy worker
+        run: |
+          gcloud run deploy aerotwin-worker \
+            --image ${{ env.REGISTRY }}/worker:${{ inputs.tag }} \
+            --region ${{ env.REGION }} \
+            --platform managed
+
+      - name: Run DB migrations
+        run: |
+          gcloud builds submit --config cloudbuild.migrate.yaml \
+            --substitutions=_IMAGE=${{ env.REGISTRY }}/api:${{ inputs.tag }}
+
+      - name: Smoke test
+        run: |
+          sleep 15
+          curl -f --retry 10 --retry-delay 5 "https://api.aerotwin.ai/api/v1/health/live" || exit 1
+          curl -f --retry 5 --retry-delay 10 "https://app.aerotwin.ai/health" || exit 1
+          echo "All health checks passed"
+
+  rollback:
+    name: Rollback on Failure
+    needs: promote
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Google Auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: ${{ secrets.GCP_DEPLOY_SA }}
+
+      - name: Rollback API traffic to previous revision
+        run: |
+          PREV_REV=$(gcloud run revisions list --service aerotwin-api \
+            --region ${{ env.REGION }} \
+            --sort-by=~metadata.creationTimestamp \
+            --limit=2 --format="value(metadata.name)" | tail -1)
+          gcloud run services update-traffic aerotwin-api \
+            --region ${{ env.REGION }} \
+            --to-revisions=$PREV_REV=100
+
+      - name: Rollback worker
+        run: |
+          PREV_REV=$(gcloud run revisions list --service aerotwin-worker \
+            --region ${{ env.REGION }} \
+            --sort-by=~metadata.creationTimestamp \
+            --limit=2 --format="value(metadata.name)" | tail -1)
+          gcloud run services update-traffic aerotwin-worker \
+            --region ${{ env.REGION }} \
+            --to-revisions=$PREV_REV=100
+
+      - name: Tag rollback in GitHub
+        run: |
+          echo "ROLLBACK_TRIGGERED=true" >> $GITHUB_ENV
+          echo "Rolled back from ${{ inputs.tag }} to previous revision"
+
+  notify:
+    name: Notify
+    needs: [promote, rollback]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: slackapi/slack-github-action@v1.26.0
+        with:
+          payload: |
+            {
+              "channel": "#deployments",
+              "text": "Production deploy ${{ needs.promote.result }}: ${{ inputs.tag }}"
+            }
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}

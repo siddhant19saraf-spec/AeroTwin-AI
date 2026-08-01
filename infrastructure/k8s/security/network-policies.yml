@@ -1,0 +1,186 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# AeroTwin AI — Network Policies (zero-trust workload isolation)
+#
+# Default-deny ingress for the aerotwin namespace; explicit allow rules for
+# the ingress controller → frontend/api path, api → postgres (Cloud SQL proxy),
+# and worker egress. Apply with:
+#   kubectl apply -f infrastructure/k8s/security/network-policies.yml
+# ─────────────────────────────────────────────────────────────────────────────
+
+# 1. Default deny: all ingress into the aerotwin namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: aerotwin
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# 2. Default deny: all egress from the aerotwin namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-egress
+  namespace: aerotwin
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+---
+# 3. Allow DNS egress for all pods (kube-dns)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-dns-egress
+  namespace: aerotwin
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# 4. Allow ingress controller (GCLB health checks + proxy) to reach frontend
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-frontend
+  namespace: aerotwin
+spec:
+  podSelector:
+    matchLabels:
+      app: aerotwin-frontend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: TCP
+          port: 3000
+    - from:
+        - podSelector:
+            matchLabels:
+              app: aerotwin-api
+      ports:
+        - protocol: TCP
+          port: 3000
+---
+# 5. Allow ingress controller to reach API (REST + WebSocket)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-api
+  namespace: aerotwin
+spec:
+  podSelector:
+    matchLabels:
+      app: aerotwin-api
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - podSelector:
+            matchLabels:
+              app: aerotwin-frontend
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+# 6. Allow API to reach PostgreSQL (Cloud SQL proxy) and Redis (Memorystore)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-api-db-egress
+  namespace: aerotwin
+spec:
+  podSelector:
+    matchLabels:
+      app: aerotwin-api
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: cloud-sql-proxy
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 6379
+---
+# 7. Allow worker egress to PostgreSQL and Redis
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-worker-db-egress
+  namespace: aerotwin
+spec:
+  podSelector:
+    matchLabels:
+      app: aerotwin-worker
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: cloud-sql-proxy
+      ports:
+        - protocol: TCP
+          port: 5432
+    - to:
+        - namespaceSelector: {}
+      ports:
+        - protocol: TCP
+          port: 6379
+---
+# 8. Allow Cloud SQL proxy egress to Google API endpoints (169.254.169.254 metadata)
+#    and to the SQL admin API via the VPC.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-sql-proxy-egress
+  namespace: aerotwin
+spec:
+  podSelector:
+    matchLabels:
+      app: cloud-sql-proxy
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.254/32
+      ports:
+        - protocol: TCP
+          port: 80
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
