@@ -1,121 +1,65 @@
 # Changelog
 
-All notable changes to AeroTwin AI are documented here.
+All notable changes to the **AeroTwin AI Platform** will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/),
-and this project adheres to [Semantic Versioning](https://semver.org/).
-
-## [1.0.0] — 2026-07-25
-
-### Added
-
-#### AI Agents (Google ADK)
-- Orchestrator Agent with tool dispatch and context sharing
-- Vision Agent with YOLOv8 defect detection (95.4% mAP)
-- Prediction Agent with ensemble RUL forecasting
-- Digital Twin Agent with real-time state synchronization
-- Workflow Agent with maintenance planning and report generation
-- Agent callback hooks for observability
-- Shared context via PostgreSQL + Redis
-
-#### Core Platform
-- 14 REST API endpoint groups with full CRUD
-- Digital Twin Engine with 3D visualization (Three.js)
-- Prediction Engine (Prophet + XGBoost + Gaussian Process)
-- Vision Engine with ONNX Runtime optimization
-- WebSocket real-time twin sync
-- Background task workers (Celery + Redis)
-
-#### Security
-- 7-role RBAC with 67 granular permissions
-- ABAC policy engine
-- Token bucket rate limiter (per-user, per-route, per-IP)
-- CSRF double-submit cookie protection
-- API key authentication for service accounts
-- AI security prompt injection filter
-- JWT token blacklist for revocation
-- Security event monitoring with alert callbacks
-
-#### Reliability
-- Circuit Breaker (3-state with half-open recovery)
-- Dead Letter Queue (ring buffer, per-queue handlers, replay, stats)
-- Bulkhead (semaphore-based isolation, configurable limits)
-- Graceful Shutdown (5-phase: health → drain → flush → close → exit)
-- Exponential backoff retry with jitter
-
-#### Observability
-- OpenTelemetry distributed tracing middleware
-- Prometheus metrics middleware (counters, histograms, gauges)
-- Structured JSON logging with structlog
-- Health check registry (async checks with timeout/degradation)
-- 50+ Grafana dashboard panels
-- Prometheus alert rules (error rate, latency, DB, queue, memory)
-
-#### Testing
-- 48 API integration tests (all endpoint groups)
-- 18 AI validation tests (vision, prediction, twin, recommendations)
-- 30 reliability module tests (circuit breaker, DLQ, bulkhead, shutdown)
-- 17 observability module tests
-- 20 frontend component/page/hook tests
-- Load testing with 8 user classes (1,000 concurrent users)
-- Performance benchmarks with SLO validation
-- 80%+ code coverage enforced in CI
-
-#### Infrastructure
-- Terraform IaC (5 modules: networking, database, compute, storage, IAM, monitoring)
-- 3 environments: dev, staging, prod
-- Cloud Run deployment with HPA
-- GKE manifests (optional)
-- GitHub Actions CI/CD (3 workflows)
-- Canary deployment (10% → 100%) with auto-rollback
-- SBOM generation per build
-- OpenTelemetry collector config
-- Fluent Bit logging config
-- Disaster recovery scripts (backup, restore, failover, failback)
-- Secret rotation script
-- Cost optimization analysis script
-
-#### Documentation
-- System architecture with Mermaid diagrams
-- Backend module architecture
-- Frontend component architecture
-- Digital twin architecture
-- Vision engine architecture
-- Prediction engine architecture
-- Google ADK agent architecture
-- Full API reference (auth, endpoints, errors, pagination, rate limits)
-- Deployment guide (GCP, Docker, local)
-- Disaster recovery plan (RTO: 1hr, RPO: 5min)
-- Infrastructure checklist (50+ items)
-- Production readiness report
-- Developer guide (standards, branching, conventions)
-- Contributing guide
-- 5-minute demo script with backup strategy
-- Judge FAQ (14 questions)
-
-### Fixed
-- Timezone-naive datetime handling in all modules
-- AI security filter edge cases in tool validation
-- Injection pattern detection in agent inputs
-- Missing connection pool cleanup in test fixtures
-- Frontend build warnings in production mode
-
-### Security
-- All dependencies audited (pip-audit, TruffleHog)
-- Zero secrets in repository
-- Workload Identity Federation for CI/CD
-- TLS 1.3 enforced for all external traffic
-- CSRF protection on all mutating endpoints
-- Rate limiting on auth endpoints
-- Audit logging for all security events
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.0.1-alpha] — 2026-03-01
+## [Unreleased]
 
 ### Added
-- Initial project scaffold
-- FastAPI application skeleton
-- Basic database models
-- Docker Compose setup
-- Pre-commit configuration
+- Interactive "How AeroTwin AI Works" section in Demo Center with 10-step workflow
+- WorkflowCard component with expand/collapse animations (framer-motion)
+- Premium modal per step (Overview, Architecture, Live Preview, Technology, Business Value)
+- Responsive grid layout (5 columns desktop → 2 tablet → 1 mobile vertical timeline)
+- Animated connectors/arrows between workflow cards
+- Status badges (Ready/Active/Complete) with color-coded dots
+- Reusable Card component (`ui/card.tsx`)
+- GitHub issue templates (bug report, feature request, documentation issue)
+- Pull request template with checklist
+- `.gitattributes` for consistent cross-platform line endings
+- SECURITY.md with full security policy
+- CODE_OF_CONDUCT.md (Contributor Covenant v2.1)
+- Root-level CHANGELOG.md, CONTRIBUTING.md, CODE_OF_CONDUCT.md
+
+### Fixed
+- Broken nav link `/dashboard/fleet` → `/predictions/fleet`
+- Removed non-existent `/dashboard/admin` route from navigation
+- Fixed `/dashboard/settings` → `/settings` in sidebar, header, dropdown
+- Fixed 404 quick-link target in `not-found.tsx`
+- Fixed demo PDF links → external docs URLs
+- Settings "Save Changes" button now functional with form validation + toast
+- Settings "Cancel" button now resets form state
+- `success`/`warning`/`chart-*` Tailwind colors now properly mapped in both `.light` and `.dark` themes
+- DataTable card corners now rounded (`rounded-3xl`)
+
+### Changed
+- Sidebar collapses to icon-only on desktop (persisted state)
+- Header transparent-on-scroll → glass blur transition
+- App-level `loading.tsx`, `error.tsx`, `not-found.tsx` rebuilt with proper UX
+
+---
+
+## [1.0.0-rc1] — 2026-07-31
+
+### Added
+- **Complete platform launch**: Frontend (Next.js 15), Backend (FastAPI), AI Agents (Google ADK)
+- **9-Stage AI Agent Pipeline**: Weather Intelligence → Mission Planner → Drone Operations → Vision Inspector → Digital Twin → Predictive Maintenance → Safety Compliance → Executive Reporting → Notification
+- **Digital Twin Engine**: Live 3D tower models with WebSocket real-time sync
+- **Vision AI**: YOLOv8-based defect detection (rust, corrosion, cracks, loose bolts, antenna damage)
+- **Prediction Engine**: RUL forecasting with calibrated uncertainty bounds
+- **Mission Planner**: Multi-waypoint route planning with geofencing
+- **Drone Connectivity**: MAVSDK integration with live telemetry streaming
+- **Enterprise Security**: RBAC (6 roles) + ABAC + rate limiting + CSRF + MFA + prompt injection filtering
+- **Observability**: OpenTelemetry tracing + Prometheus metrics + Grafana dashboards
+- **Multi-Environment**: Terraform IaC for dev/staging/prod on GCP
+- **Documentation**: 16+ docs covering architecture, API, deployment, security, testing, MLOps
+- **1,098 backend tests** and **77 frontend tests** passing
+- **Docker Compose** for local development and production
+- **Kubernetes manifests** and **Helm charts** for cloud deployment
+
+### Notes
+- Initial open-source release candidate
+- Google Builder Series Edition

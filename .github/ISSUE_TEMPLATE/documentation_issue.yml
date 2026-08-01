@@ -1,0 +1,26 @@
+---
+name: 📚 Documentation Issue
+description: Report an issue with documentation
+labels: ["documentation", "triage"]
+---
+
+## What documentation issue would you like to report?
+
+**Type:**
+- [ ] Typo / grammar error
+- [ ] Outdated information
+- [ ] Missing documentation
+- [ ] Incorrect instructions
+- [ ] Other: __________
+
+## Page/section affected
+
+Link to the affected documentation page.
+
+## Description
+
+A clear description of what's wrong with the documentation.
+
+## Suggested fix
+
+What should the documentation say instead?

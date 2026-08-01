@@ -1,0 +1,51 @@
+---
+name: 🔒 Security Vulnerability
+description: Report a security vulnerability
+labels: ["security", "confidential"]
+---
+
+## Security vulnerability report
+
+**DO NOT** disclose this issue publicly. This report will be kept private until a fix is released.
+
+## Vulnerability type
+
+- [ ] Injection (SQL, Command)
+- [ ] Broken Authentication
+- [ ] Sensitive Data Exposure
+- [ ] XML External Entity (XXE)
+- [ ] Broken Access Control
+- [ ] Security Misconfiguration
+- [ ] Cross-Site Scripting (XSS)
+- [ ] Insecure Deserialization
+- [ ] Using Components with Known Vulnerabilities
+- [ ] Insufficient Logging & Monitoring
+- [ ] Other: __________
+
+## Affected endpoint or component
+
+Which API endpoint or service is affected?
+
+## Steps to reproduce
+
+1. Step 1
+2. Step 2
+3. Observe vulnerability
+
+## Impact assessment
+
+What is the potential impact of this vulnerability?
+
+## Proof of concept
+
+If you have a proof of concept, include it here. If it's sensitive, you can omit it and our security team will contact you.
+
+## Suggested fix
+
+If you have a fix, please describe it here.
+
+## Reporter contact (optional)
+
+If you'd like a response or credit, please provide your contact info:
+- Name:
+- Email/Twitter/GitHub:

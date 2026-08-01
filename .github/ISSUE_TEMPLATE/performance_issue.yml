@@ -1,0 +1,35 @@
+---
+name: ⚡ Performance Issue
+description: Report a performance or optimization issue
+labels: ["performance", "triage"]
+---
+
+## Performance issue description
+
+A clear description of the performance problem.
+
+## Metric affected
+
+- [ ] API latency
+- [ ] Database query speed
+- [ ] WebSocket message throughput
+- [ ] Image loading
+- [ ] Page load time
+- [ ] Other: __________
+
+## Current behavior
+
+Describe the current performance characteristics.
+
+## Expected behavior
+
+What performance would be acceptable?
+
+## Environment
+
+- **AeroTwin AI Version**: [e.g., v1.0.0-rc1]
+- **Deployment size**: [e.g., 10 towers, 5 drones]
+
+## Profiling data
+
+Include any profiling output, screenshots, or benchmarks.
